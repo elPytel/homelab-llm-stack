@@ -22,7 +22,11 @@ if [[ "$OS_ID" =~ (debian|ubuntu) ]] || [[ "$OS_LIKE" =~ (debian|ubuntu) ]]; the
     
     echo "Přidávám uživatele $CURRENT_USER do skupiny docker..."
     sudo usermod -aG docker "$CURRENT_USER"
-    
+
+    echo "DŮLEŽITÉ: Aby se projevilo členství ve skupině 'docker', spusť:"
+    echo "    newgrp docker"
+    echo "nebo se odhlas a znovu přihlas."
+
 elif [[ "$OS_ID" =~ (bazzite|fedora) ]] || [[ "$OS_LIKE" =~ (bazzite|fedora) ]]; then
     echo "Detekován Bazzite / Fedora / rpm-ostree systém..."
     
@@ -41,10 +45,7 @@ elif [[ "$OS_ID" =~ (bazzite|fedora) ]] || [[ "$OS_LIKE" =~ (bazzite|fedora) ]];
     fi
 
     echo "Používám rootless Podman; služba docker není potřeba."
-    
-    echo "Přidávám uživatele $CURRENT_USER do skupiny docker..."
-    sudo usermod -aG docker "$CURRENT_USER"
-    
+
 else
     echo "Nerozpoznaná distribuce ($OS_ID / $OS_LIKE)." >&2
     echo "Zkontroluj dostupnost Dockeru a Docker Compose ručně." >&2
@@ -53,6 +54,3 @@ fi
 
 echo ""
 echo "=== Instalace dokončena ==="
-echo "DŮLEŽITÉ: Aby se projevilo členství ve skupině 'docker', spusť:"
-echo "    newgrp docker"
-echo "nebo se odhlas a znovu přihlas."

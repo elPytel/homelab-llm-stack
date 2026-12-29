@@ -5,8 +5,9 @@
   - [WebUI](#webui)
   - [Instalace](#instalace)
   - [Modely](#modely)
-    - [Bez podpory pro volání funkcí](#bez-podpory-pro-volání-funkcí)
-    - [S podporou pro volání funkcí](#s-podporou-pro-volání-funkcí)
+    - [Doporučené modely](#doporučené-modely)
+    - [Ostatní modely](#ostatní-modely)
+    - [Smazání staženého modelu](#smazání-staženého-modelu)
   - [Automatické spouštění](#automatické-spouštění)
     - [Kontrola stavu a diagnostika](#kontrola-stavu-a-diagnostika)
   - [Přidání dalších uživatelů](#přidání-dalších-uživatelů)
@@ -75,23 +76,50 @@ Po úspěšném dokončení je WebUI dostupné na [http://localhost:3000](http:/
 
 ## Modely
 
-### Bez podpory pro volání funkcí
+Seznam modelů je v proměnné `MODELS` v [Makefile](Makefile). Chybějící modely stáhne `make up` nebo samostatně `make ensure-models`.
 
-Ve webUI vám vyhodít chybu: `does not support tools`.
+### Doporučené modely
 
-- `mistral:7b-instruct-q4_K_M`: Původní instruktážní verze Mistral v0.1/v0.2 bez formátu pro volání funkcí.
-- `zephyr:7b-beta-q4_K_M`: Komunitní fine-tune postavený na původním Mistralu 7B; je laděný na přirozenou konverzaci (DPO), ale formátování pro nástroje v sobě nemá.
+| Model | Velikost | Na co |
+|---|---|---|
+| `qwen3.5:9b` | asi 6,6 GB | Hlavní model na chat, nástroje a obrázky |
+| `qwen3.5:4b` | asi 3,3 GB | Rychlé dotazy, na P330 (CPU) nebo když chceš šetřit VRAM |
 
-### S podporou pro volání funkcí
-Podpora pro volání funkcí je dostupná pouze u modelu:
-- `mistral:instruct`: Oficiální novější Mistral (v0.3 / NeMo)
+Na GTX 1070 Ti (8 GB VRAM) zabere `qwen3.5:9b` většinu paměti. S delším kontextem nebo při současném hraní se část modelu může přesunout do RAM a odpovědi se zpomalí. Skutečné rozložení mezi GPU a CPU ukáže `ollama ps` uvnitř kontejneru:
+
+```bash
+docker exec ollama ollama ps   # na Bazzite: podman exec ollama ollama ps
+```
+
+> [!note]
+> Qwen3.5 potřebuje novější verzi Ollamy. Pokud stažení skončí chybou kvůli staré verzi, aktualizuj image (`docker compose pull` nebo `podman-compose pull`) a spusť `make up` znovu.
+
+### Ostatní modely
+
+S podporou pro volání funkcí (nástrojů):
+- `ministral-3:8b`: Instruktorová verze Mistralu 8B s podporou pro volání funkcí.
+- `mistral:instruct`: Oficiální novější Mistral 7B (v0.3). Na P330 zabere cca 5,5 GB RAM, na GTX 1070 Ti se vejde celý do VRAM a zbyde místo pro kontext.
 - `olmo-3:7b-instruct-q4_K_M`: FOSS model od Allen Institute zaměřený na transparentnost vah a datasetů.
+- `qwen2.5-coder:7b`: Model zaměřený na programování.
 
-Jak se vejde na můj hardware:
-- Na P330 (CPU režim): Spolkne cca 5,5 GB z operační RAM a běží bez problémů.
-- Na Bazzite (GTX 1070 Ti – 8 GB VRAM): Pohodlně se vejde celý do 8GB VRAM, přičemž zbydou ještě cca 2,5–3 GB pro kontext a systém.
+Bez podpory pro volání funkcí (webUI vyhodí chybu `does not support tools`):
 
-Pokud bych sáhl po větším bráškovi Mistral NeMo Instruct (12B) (`mistral-nemo:instruct`), ten má cca 7,5 GB. Ten by se na 8GB VRAM dostal na hranu, ale základní 7B `mistral:instruct` je pro 8GB kartu optimální střed.
+- `mistral:7b-instruct-q4_K_M`: Starší instruktážní verze Mistralu bez formátu pro volání funkcí.
+- `zephyr:7b-beta-q4_K_M`: Komunitní fine-tune původního Mistralu 7B laděný na přirozenou konverzaci (DPO).
+
+### Smazání staženého modelu
+
+`make list` si kontejner Ollama v případě potřeby spustí sám. Na Bazzite použij místo `docker` příkaz `podman`.
+
+1. Vypiš stažené modely a jejich velikosti:
+   ```bash
+   make list
+   ```
+2. Smaž model podle přesného názvu z výpisu (včetně tagu za dvojtečkou):
+   ```bash
+   docker exec ollama ollama rm zephyr:7b-beta-q4_K_M
+   ```
+3. Odeber model i z proměnné `MODELS` v [Makefile](Makefile), jinak ho příští `make up` stáhne znovu.
 
 ## Automatické spouštění
 
